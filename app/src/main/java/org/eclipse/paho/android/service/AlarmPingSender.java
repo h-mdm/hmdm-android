@@ -123,7 +123,11 @@ class AlarmPingSender implements MqttPingSender {
 				alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextAlarmInMilliseconds,
 						pendingIntent);
 			} else {
-				Log.w(TAG, "Failed to alarm schedule: no permission!");
+				// No SCHEDULE_EXACT_ALARM permission (denied by default on Android 14+):
+				// fall back to an inexact alarm, otherwise no ping is sent and the broker drops the connection
+				Log.w(TAG, "No exact alarm permission, using setAndAllowWhileIdle");
+				alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextAlarmInMilliseconds,
+						pendingIntent);
 			}
 		} else if (Build.VERSION.SDK_INT >= 19) {
 			Log.d(TAG, "Alarm schedule using setExact, delay: " + delayInMilliseconds);
