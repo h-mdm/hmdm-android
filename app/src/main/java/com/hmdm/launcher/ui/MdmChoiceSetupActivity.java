@@ -155,6 +155,10 @@ public class MdmChoiceSetupActivity extends AppCompatActivity {
         enterDeviceIdDialog.show();
     }
 
+    public void showDeviceIdVariants(View view) {
+        enterDeviceIdDialogBinding.deviceId.showDropDown();
+    }
+
     public void saveDeviceId( View view ) {
         String deviceId = enterDeviceIdDialogBinding.deviceId.getText().toString().trim();
         if ("".equals(deviceId)) {
