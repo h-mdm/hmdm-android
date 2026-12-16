@@ -241,6 +241,51 @@ public class Initializer {
 
     // Used by InitialSetupActivity
     @SuppressLint("MissingPermission")
+    // Pending re-apply of the restrictions cleared in the admin panel, null if none is pending
+    private static Runnable restoreRestrictionsTask = null;
+
+    // Re-apply the restrictions cleared in the admin panel when the permissive mode time ends
+    public static void scheduleRestoreRestrictions(Context context) {
+        Context appContext = context.getApplicationContext();
+        if (restoreRestrictionsTask != null) {
+            uiHandler.removeCallbacks(restoreRestrictionsTask);
+        }
+        restoreRestrictionsTask = () -> restoreRestrictions(appContext);
+        uiHandler.postDelayed(restoreRestrictionsTask, Const.PERMISSIVE_MODE_TIME);
+    }
+
+    // Re-apply the cleared restrictions right away (e.g. when returning to kiosk mode), if not yet done
+    public static void restoreRestrictionsIfCleared(Context context) {
+        if (restoreRestrictionsTask != null) {
+            restoreRestrictions(context);
+        }
+    }
+
+    // Lock back everything AdminActivity.clearRestrictions() has unlocked, according to the configuration
+    private static void restoreRestrictions(Context context) {
+        if (restoreRestrictionsTask != null) {
+            uiHandler.removeCallbacks(restoreRestrictionsTask);
+            restoreRestrictionsTask = null;
+        }
+        Utils.lockSafeBoot(context);
+        ServerConfig config = SettingsHelper.getInstance(context).getConfig();
+        if (config != null) {
+            if (config.getRestrictions() != null) {
+                Utils.lockUserRestrictions(context, config.getRestrictions());
+            }
+            if (config.getUsbStorage() != null) {
+                Utils.lockUsbStorage(config.getUsbStorage(), context);
+            }
+            Utils.setBrightnessPolicy(config.getAutoBrightness(), config.getBrightness(), context);
+            Utils.setScreenTimeoutPolicy(config.getManageTimeout(), config.getTimeout(), context);
+            if (config.getLockVolume() != null) {
+                Utils.lockVolume(config.getLockVolume(), context);
+            }
+            Utils.disableScreenshots(config.isDisableScreenshots(), context);
+        }
+        RemoteLogger.log(context, Const.LOG_INFO, "Restrictions cleared in the admin panel are restored");
+    }
+
     public static void applyEarlyNonInteractivePolicies(Context context, ServerConfig config) {
         if (config.getSystemUpdateType() != null &&
                 config.getSystemUpdateType() != ServerConfig.SYSTEM_UPDATE_DEFAULT &&
@@ -259,6 +304,8 @@ public class Initializer {
                         bluetoothAdapter.disable();
                     }
                 }
+            } catch (SecurityException e) {
+                e.printStackTrace();
             } catch (Exception e) {
                 e.printStackTrace();
             }

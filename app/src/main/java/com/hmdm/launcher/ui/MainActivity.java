@@ -54,6 +54,7 @@ import android.os.SystemClock;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -348,6 +349,7 @@ public class MainActivity
     private int exitTapCount = 0;
     private ImageView infoView;
     private ImageView updateView;
+    private View kioskUnlockView;
 
     private View statusBarView;
     private View rightToolbarView;
@@ -1112,31 +1114,49 @@ public class MainActivity
                 createLauncherButtons();
                 return;
             }
-            View kioskUnlockButton = null;
-            if (config.isKioskExit()) {     // Should be true by default, but false on older web panel versions
-                kioskUnlockButton = ProUtils.createKioskUnlockButton(this);
-            }
-            if (kioskUnlockButton != null) {
-                kioskUnlockButton.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        kioskUnlockCounter++;
-                        if (kioskUnlockCounter >= Const.KIOSK_UNLOCK_CLICK_COUNT) {
-                            // We are in the main app: let's open launcher activity
-                            // The password dialog is shown by the instance which comes to the front:
-                            // this one in onResume(), or a recreated one once its content is shown
-                            kioskUnlockRequested = true;
-                            interruptResumeFlow = true;
-                            Intent restoreLauncherIntent = new Intent(MainActivity.this, MainActivity.class);
-                            restoreLauncherIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                            startActivity(restoreLauncherIntent);
-                            kioskUnlockCounter = 0;
-                        }
-                    }
-                });
-            }
+            updateKioskUnlockButton(config);
         } else {
             createLauncherButtons();
+        }
+    }
+
+    // Show or remove the kiosk unlock button according to the current config
+    private void updateKioskUnlockButton(ServerConfig config) {
+        boolean required = config != null &&
+                config.isKioskExit() &&     // Should be true by default, but false on older web panel versions
+                ProUtils.kioskModeRequired(this) &&
+                !getPackageName().equals(config.getMainApp());
+        if (!required) {
+            if (kioskUnlockView != null) {
+                WindowManager manager = ((WindowManager)getApplicationContext().getSystemService(Context.WINDOW_SERVICE));
+                try { manager.removeView(kioskUnlockView); }
+                catch ( Exception e ) { e.printStackTrace(); }
+                kioskUnlockView = null;
+            }
+            return;
+        }
+        if (kioskUnlockView != null) {
+            return;
+        }
+        kioskUnlockView = ProUtils.createKioskUnlockButton(this);
+        if (kioskUnlockView != null) {
+            kioskUnlockView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    kioskUnlockCounter++;
+                    if (kioskUnlockCounter >= Const.KIOSK_UNLOCK_CLICK_COUNT) {
+                        // We are in the main app: let's open launcher activity
+                        // The password dialog is shown by the instance which comes to the front:
+                        // this one in onResume(), or a recreated one once its content is shown
+                        kioskUnlockRequested = true;
+                        interruptResumeFlow = true;
+                        Intent restoreLauncherIntent = new Intent(MainActivity.this, MainActivity.class);
+                        restoreLauncherIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                        startActivity(restoreLauncherIntent);
+                        kioskUnlockCounter = 0;
+                    }
+                }
+            });
         }
     }
 
@@ -1810,6 +1830,7 @@ public class MainActivity
             return;
         }
         applyLatePolicies(config);
+        updateKioskUnlockButton(config);
 
         sendDeviceInfoAfterReconfigure();
         scheduleDeviceInfoSending();
@@ -1978,6 +1999,8 @@ public class MainActivity
     // Added an option to delay restarting the kiosk app
     // Because some apps need time to finish their work
     private boolean startKiosk(String kioskApp) {
+        // Returning to kiosk mode: lock back the restrictions cleared in the admin panel
+        Initializer.restoreRestrictionsIfCleared(this);
         String kioskDelayStr = settingsHelper.getAppPreference(getPackageName(), "kiosk_restart_delay_ms");
         int kioskDelay = 0;
         try {
@@ -2104,6 +2127,12 @@ public class MainActivity
                     e.printStackTrace();
                 }
             }
+            Integer fontScale = config.getFontSize();
+            if (fontScale == null) {
+                fontScale = ServerConfig.DEFAULT_FONT_SIZE;
+            }
+            binding.activityMainTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    getResources().getDimension(R.dimen.title_text_size) * fontScale / 100);
             binding.activityMainTitle.setVisibility(View.VISIBLE);
             String imei = DeviceInfoProvider.getImei(this);
             if (imei == null) {
@@ -2171,6 +2200,11 @@ public class MainActivity
 
         if ( updateView != null ) {
             try { manager.removeView( updateView ); }
+            catch ( Exception e ) { e.printStackTrace(); }
+        }
+
+        if ( kioskUnlockView != null ) {
+            try { manager.removeView( kioskUnlockView ); }
             catch ( Exception e ) { e.printStackTrace(); }
         }
 

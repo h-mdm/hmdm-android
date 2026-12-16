@@ -36,6 +36,7 @@ public class ServerConfig {
     private String phone;
     private String imei;
     private Integer iconSize;
+    private Integer fontSize;
     private String title;
     private boolean displayStatus;
 
@@ -127,6 +128,7 @@ public class ServerConfig {
     public static final String TITLE_SERIAL = "serialNumber";
     public static final String TITLE_EXTERNAL_IP = "externalIp";
     public static final int DEFAULT_ICON_SIZE = 100;
+    public static final int DEFAULT_FONT_SIZE = 100;
 
     public static final int SYSTEM_UPDATE_DEFAULT = 0;
     public static final int SYSTEM_UPDATE_INSTANT = 1;
@@ -221,6 +223,14 @@ public class ServerConfig {
 
     public void setIconSize(Integer iconSize) {
         this.iconSize = iconSize;
+    }
+
+    public Integer getFontSize() {
+        return fontSize;
+    }
+
+    public void setFontSize(Integer fontSize) {
+        this.fontSize = fontSize;
     }
 
     public String getTitle() {

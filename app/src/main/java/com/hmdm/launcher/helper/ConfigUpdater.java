@@ -54,9 +54,11 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class ConfigUpdater {
 
@@ -95,6 +97,8 @@ public class ConfigUpdater {
     private int retryDelay;
     private boolean loadOnly = false;
     private boolean userInteraction;
+    // Restrictions of the config which was active before the update (to release removed ones)
+    private String previousRestrictions;
 
     public List<Application> getApplicationsForRun() {
         return applicationsForRun;
@@ -144,9 +148,11 @@ public class ConfigUpdater {
         // Work around a strange bug with stale SettingsHelper instance: re-read its value
         settingsHelper = SettingsHelper.getInstance(context.getApplicationContext());
 
-        if (settingsHelper.getConfig() != null && settingsHelper.getConfig().getRestrictions() != null) {
-            Utils.releaseUserRestrictions(context, settingsHelper.getConfig().getRestrictions());
-            // Explicitly release restrictions of installing/uninstalling apps
+        // Keep the current restrictions during the update to avoid an unrestricted window (#30049).
+        // Only installing/uninstalling apps must be allowed; restrictions removed from the config
+        // are released after the new config is loaded, new ones are applied in lockRestrictions()
+        previousRestrictions = settingsHelper.getConfig() != null ? settingsHelper.getConfig().getRestrictions() : null;
+        if (previousRestrictions != null) {
             Utils.releaseUserRestrictions(context, "no_install_apps,no_uninstall_apps");
         }
 
@@ -163,6 +169,7 @@ public class ConfigUpdater {
                 switch ( result ) {
                     case Const.TASK_SUCCESS:
                         RemoteLogger.log(context, Const.LOG_INFO, "Configuration updated");
+                        releaseRemovedRestrictions();
                         updateRemoteLogConfig();
                         break;
                     case Const.TASK_ERROR:
@@ -200,6 +207,29 @@ public class ConfigUpdater {
                 }
             }
         }.execute();
+    }
+
+    // Release restrictions which were in the previous config but are absent in the new one
+    private void releaseRemovedRestrictions() {
+        if (previousRestrictions == null) {
+            return;
+        }
+        ServerConfig config = settingsHelper.getConfig();
+        Set<String> newRestrictions = new HashSet<>();
+        if (config != null && config.getRestrictions() != null) {
+            for (String r : config.getRestrictions().split(",")) {
+                newRestrictions.add(r.trim());
+            }
+        }
+        StringBuilder removed = new StringBuilder();
+        for (String r : previousRestrictions.split(",")) {
+            if (!r.trim().isEmpty() && !newRestrictions.contains(r.trim())) {
+                removed.append(r.trim()).append(",");
+            }
+        }
+        if (removed.length() > 0) {
+            Utils.releaseUserRestrictions(context, removed.toString());
+        }
     }
 
     private void lockBackOnFailure() {

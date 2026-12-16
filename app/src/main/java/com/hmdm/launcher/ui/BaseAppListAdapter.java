@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.DocumentsContract;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -118,6 +119,12 @@ public abstract class BaseAppListAdapter extends RecyclerView.Adapter<BaseAppLis
             }
         }
 
+        Integer fontScale = settingsHelper.getConfig().getFontSize();
+        if (fontScale == null) {
+            fontScale = ServerConfig.DEFAULT_FONT_SIZE;
+        }
+        holder.binding.textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, holder.defaultTextSize * fontScale / 100);
+
         try {
             Integer iconScale = settingsHelper.getConfig().getIconSize();
             if (iconScale == null) {
@@ -219,10 +226,13 @@ public abstract class BaseAppListAdapter extends RecyclerView.Adapter<BaseAppLis
 
     public static final class ViewHolder extends RecyclerView.ViewHolder{
         ItemAppBinding binding;
+        // Text size from the layout, used as the base for scaling by fontSize
+        float defaultTextSize;
 
         public ViewHolder(View itemView) {
             super(itemView);
             binding = ItemAppBinding.bind(itemView);
+            defaultTextSize = binding.textView.getTextSize();
         }
     }
 

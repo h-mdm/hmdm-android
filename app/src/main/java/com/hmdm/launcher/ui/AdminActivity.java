@@ -38,6 +38,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import com.hmdm.launcher.Const;
 import com.hmdm.launcher.R;
 import com.hmdm.launcher.databinding.ActivityAdminBinding;
+import com.hmdm.launcher.helper.Initializer;
 import com.hmdm.launcher.helper.SettingsHelper;
 import com.hmdm.launcher.json.ServerConfig;
 import com.hmdm.launcher.pro.ProUtils;
@@ -146,6 +147,8 @@ public class AdminActivity extends BaseActivity {
         }
         Utils.unlockUserRestrictions(this, restrictions);
         Utils.disableScreenshots(false, this);
+        // Lock the restrictions back after the permissive mode time (3 minutes)
+        Initializer.scheduleRestoreRestrictions(this);
         LocalBroadcastManager.getInstance( this ).sendBroadcast( new Intent( Const.ACTION_PERMISSIVE_MODE ) );
         LocalBroadcastManager.getInstance( this ).sendBroadcast( new Intent( Const.ACTION_STOP_CONTROL ) );
         Toast.makeText(this, R.string.permissive_mode_enabled, Toast.LENGTH_LONG).show();
