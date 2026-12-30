@@ -101,6 +101,10 @@ public class ServerConfig {
 
     private boolean lockSafeSettings;
     private boolean permissive;
+    // #30336: permissive mode during the first-start phase only
+    private Boolean permissiveFirstStart;
+    // #30336: packages to run once the first start setup is completed
+    private List<String> firstStartApps;
     private boolean kioskExit;
     private boolean disableScreenshots;
     private boolean autostartForeground;
@@ -619,6 +623,22 @@ public class ServerConfig {
 
     public void setPermissive(boolean permissive) {
         this.permissive = permissive;
+    }
+
+    public Boolean getPermissiveFirstStart() {
+        return permissiveFirstStart;
+    }
+
+    public void setPermissiveFirstStart(Boolean permissiveFirstStart) {
+        this.permissiveFirstStart = permissiveFirstStart;
+    }
+
+    public List<String> getFirstStartApps() {
+        return firstStartApps;
+    }
+
+    public void setFirstStartApps(List<String> firstStartApps) {
+        this.firstStartApps = firstStartApps;
     }
 
     public boolean isKioskExit() {

@@ -30,6 +30,7 @@ import com.hmdm.launcher.json.RemoteFile;
 import com.hmdm.launcher.json.ServerConfig;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -53,6 +54,7 @@ public class SettingsHelper {
     private static final String PREF_KEY_IMEI = ".helpers.IMEI";
     private static final String PREF_KEY_CONN_RETRY_COUNT = ".helpers.CONN_RETRY_COUNT";
     private static final String PREF_KEY_CONN_RETRY_DELAY = ".helpers.CONN_RETRY_DELAY";
+    private static final String PREF_KEY_NO_PASSWORD_RESET = ".helpers.NO_PASSWORD_RESET";
     private static final String PREF_QR_PROVISIONING = ".helpers.QR_PROVISIONING";
     private static final String PREF_CFG_UPDATE_TIMESTAMP = ".helpers.CFG_UPDATE_TIMESTAMP";
     private static final String PREF_KEY_ACTIVITY_RUNNING = ".helpers.ACTIVITY_RUNNING";
@@ -65,6 +67,8 @@ public class SettingsHelper {
     private static final String PREF_KEY_USER_CUSTOM_1 = ".helpers.USER_CUSTOM_1";
     private static final String PREF_KEY_USER_CUSTOM_2 = ".helpers.USER_CUSTOM_2";
     private static final String PREF_KEY_USER_CUSTOM_3 = ".helpers.USER_CUSTOM_3";
+    // #30336: set once the first-start phase is over
+    private static final String PREF_KEY_FIRST_START_COMPLETED = ".helpers.FIRST_START_COMPLETED";
     // This prefix is for the compatibility with a legacy package name
     private static String PACKAGE_NAME;
 
@@ -73,6 +77,8 @@ public class SettingsHelper {
     private ServerConfig oldConfig;
     private Map<String,ApplicationSetting> appSettings = new HashMap<>();
     private Set<String> allowedClasses = new HashSet<>();
+    // #30336: first-start apps allowed to run until the user returns to the launcher (checked by monitoring threads)
+    private Set<String> firstStartAllowedApps = Collections.synchronizedSet(new HashSet<String>());
 
     private static SettingsHelper instance;
 
@@ -88,6 +94,11 @@ public class SettingsHelper {
         PACKAGE_NAME = context.getPackageName();
         sharedPreferences = context.getSharedPreferences(PACKAGE_NAME + PREFERENCES_ID, Context.MODE_PRIVATE );
         initConfig();
+        // #30336: no flag yet means a fresh install, or an upgrade of an already configured device
+        // (then the first start is already over)
+        if (!sharedPreferences.contains(PACKAGE_NAME + PREF_KEY_FIRST_START_COMPLETED)) {
+            setFirstStartCompleted(config != null);
+        }
     }
 
     public void refreshConfig(Context context) {
@@ -195,6 +206,14 @@ public class SettingsHelper {
 
     public boolean setConnRetryDelay(int delay) {
         return sharedPreferences.edit().putInt(PACKAGE_NAME + PREF_KEY_CONN_RETRY_DELAY, delay).commit();
+    }
+
+    public boolean getNoPasswordReset() {
+        return sharedPreferences.getBoolean(PACKAGE_NAME + PREF_KEY_NO_PASSWORD_RESET, false);
+    }
+
+    public boolean setNoPasswordReset(boolean value) {
+        return sharedPreferences.edit().putBoolean(PACKAGE_NAME + PREF_KEY_NO_PASSWORD_RESET, value).commit();
     }
 
     public String getExternalIp() {
@@ -335,6 +354,25 @@ public class SettingsHelper {
 
     public String getUserCustom3() {
         return sharedPreferences.getString(PACKAGE_NAME + PREF_KEY_USER_CUSTOM_3, null);
+    }
+
+    // #30336: the first-start phase lasts until the launcher completes its initial setup
+    public boolean isFirstStartCompleted() {
+        return sharedPreferences.getBoolean(PACKAGE_NAME + PREF_KEY_FIRST_START_COMPLETED, false);
+    }
+
+    public boolean setFirstStartCompleted(boolean value) {
+        return sharedPreferences.edit().putBoolean(PACKAGE_NAME + PREF_KEY_FIRST_START_COMPLETED, value).commit();
+    }
+
+    public Set<String> getFirstStartAllowedApps() {
+        return firstStartAllowedApps;
+    }
+
+    // #30336: effective permissive mode, including "permissive at first start" while the first-start phase lasts
+    public boolean isPermissive() {
+        return config != null && (config.isPermissive() ||
+                (Boolean.TRUE.equals(config.getPermissiveFirstStart()) && !isFirstStartCompleted()));
     }
 
     public void updateConfig( ServerConfig config ) {

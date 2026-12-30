@@ -231,6 +231,12 @@ public class BaseActivity extends AppCompatActivity {
                 settingsHelper.setServerProject(serverProject);
             }
 
+            if (extras.has(Const.QR_NO_PASSWORD_RESET_ATTR)) {
+                boolean noPasswordReset = Utils.isQrFlagSet(extras.opt(Const.QR_NO_PASSWORD_RESET_ATTR));
+                Log.d(Const.LOG_TAG, "No password reset: " + noPasswordReset);
+                settingsHelper.setNoPasswordReset(noPasswordReset);
+            }
+
             DeviceEnrollOptions createOptions = new DeviceEnrollOptions();
             createOptions.setCustomer(extras.optString(Const.QR_CUSTOMER_ATTR, null));
             if (createOptions.getCustomer() == null) {

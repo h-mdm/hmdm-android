@@ -21,6 +21,7 @@ package com.hmdm.launcher.service;
 
 import android.app.Service;
 import android.content.Intent;
+import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -45,6 +46,8 @@ import com.hmdm.launcher.util.DeviceInfoProvider;
 import com.hmdm.launcher.util.RemoteLogger;
 import com.hmdm.launcher.util.Utils;
 import com.hmdm.launcher.worker.PushNotificationProcessor;
+
+import java.util.Arrays;
 
 public class PluginApiService extends Service {
     // Data keys
@@ -78,6 +81,17 @@ public class PluginApiService extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return mBinder;
+    }
+
+    // Applications may only access their own preferences.
+    // Must be called from the binder thread handling the request
+    private boolean isCallerPackage(String packageId) {
+        String[] packages = getPackageManager().getPackagesForUid(Binder.getCallingUid());
+        if (packages != null && Arrays.asList(packages).contains(packageId)) {
+            return true;
+        }
+        Log.w(Const.LOG_TAG, "Access to preferences of " + packageId + " denied for UID " + Binder.getCallingUid());
+        return false;
     }
 
     private final IMdmApi.Stub mBinder = new IMdmApi.Stub() {
@@ -145,6 +159,9 @@ public class PluginApiService extends Service {
 
         @Override
         public String queryAppPreference(String packageId, String attr) {
+            if (!isCallerPackage(packageId)) {
+                return null;
+            }
             SettingsHelper settingsHelper = SettingsHelper.getInstance(PluginApiService.this);
             if ( settingsHelper.getConfig() == null ) {
                 // This shouldn't happen!
@@ -155,6 +172,9 @@ public class PluginApiService extends Service {
 
         @Override
         public boolean setAppPreference(String packageId, String attr, String value) {
+            if (!isCallerPackage(packageId)) {
+                return false;
+            }
             SettingsHelper settingsHelper = SettingsHelper.getInstance(PluginApiService.this);
             if ( settingsHelper.getConfig() == null ) {
                 // This shouldn't happen!
@@ -165,6 +185,9 @@ public class PluginApiService extends Service {
 
         @Override
         public void commitAppPreferences(String packageId) {
+            if (!isCallerPackage(packageId)) {
+                return;
+            }
             SettingsHelper settingsHelper = SettingsHelper.getInstance(PluginApiService.this);
             if ( settingsHelper.getConfig() == null ) {
                 // This shouldn't happen!

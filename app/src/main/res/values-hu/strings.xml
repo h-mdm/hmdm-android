@@ -82,6 +82,7 @@
     <string name="settings_allowed">A beállítások 3 percig módosíthatók.</string>
     <string name="admin_clear_restrictions">Korlátozások feloldása</string>
     <string name="permissive_mode_enabled">3 percig minden alkalmazás futtatása engedélyezett.</string>
+    <string name="first_start_app_not_found">A(z) %s alkalmazás nem indítható el: nincs telepítve</string>
     <string name="admin_refresh">Konfiguráció frissítése</string>
     <string name="admin_exit">Kilépés a rendszerindítóba</string>
     <string name="admin_reset_permissions">Engedélyek ellenőrzése</string>

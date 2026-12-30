@@ -82,6 +82,7 @@
     <string name="settings_allowed">3 分以内で設定を変更できます。</string>
     <string name="admin_clear_restrictions">制限を解除</string>
     <string name="permissive_mode_enabled">すべてのアプリを 3 分以内で実行できます。</string>
+    <string name="first_start_app_not_found">アプリ %s を実行できません: インストールされていません</string>
     <string name="admin_refresh">設定を更新</string>
     <string name="admin_exit">システムランチャーに戻る</string>
     <string name="admin_reset_permissions">権限を確認</string>

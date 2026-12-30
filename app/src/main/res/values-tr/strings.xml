@@ -82,6 +82,7 @@
 	<string name="settings_allowed">Ayarları 3 dakika boyunca değiştirmenize izin verilir.</string>
 	<string name="admin_clear_restrictions">Kısıtlamaları temizle</string>
 	<string name="permissive_mode_enabled">Tüm uygulamaları 3 dakika boyunca çalıştırmanıza izin verilir.</string>
+	<string name="first_start_app_not_found">%s uygulaması çalıştırılamıyor: yüklü değil</string>
 	<string name="admin_refresh">Yapılandırmayı güncelle</string>
 	<string name="admin_exit">Sistem başlatıcısından çık</string>
 	<string name="admin_reset_permissions">İzinleri kontrol et</string>

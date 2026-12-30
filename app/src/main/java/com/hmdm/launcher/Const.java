@@ -110,6 +110,7 @@ public class Const {
     public static final String QR_OPEN_WIFI_ATTR = "com.hmdm.OPEN_WIFI";
     public static final String QR_WORK_PROFILE_ATTR = "com.hmdm.WORK_PROFILE";
     public static final String QR_CERTS_ATTR = "com.hmdm.CERTS";
+    public static final String QR_NO_PASSWORD_RESET_ATTR = "com.hmdm.NO_PASSWORD_RESET";
     public static final int KIOSK_UNLOCK_CLICK_COUNT = 4;
     public static final int DEFAULT_CONN_RETRY_COUNT = 2;
     public static final int DEFAULT_CONN_RETRY_DELAY = 15;

@@ -82,6 +82,7 @@
     <string name="settings_allowed">Bạn được phép thay đổi cài đặt trong 3 phút.</string>
     <string name="admin_clear_restrictions">Xóa hạn chế</string>
     <string name="permissive_mode_enabled">Bạn được phép chạy tất cả ứng dụng trong 3 phút.</string>
+    <string name="first_start_app_not_found">Không thể chạy ứng dụng %s: chưa được cài đặt</string>
     <string name="admin_refresh">Cập nhật cấu hình</string>
     <string name="admin_exit">Thoát về launcher hệ thống</string>
     <string name="admin_reset_permissions">Kiểm tra quyền</string>

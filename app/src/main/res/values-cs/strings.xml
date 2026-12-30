@@ -82,6 +82,7 @@
     <string name="settings_allowed">Máte povoleno 3 minuty měnit nastavení.</string>
     <string name="admin_clear_restrictions">Smazat omezení</string>
     <string name="permissive_mode_enabled">Máte povoleno 3 minuty spouštět všechny aplikace.</string>
+    <string name="first_start_app_not_found">Aplikaci %s nelze spustit: není nainstalována</string>
     <string name="admin_refresh">Aktualizovat konfiguraci</string>
     <string name="admin_exit">Odejít do systémového launcheru</string>
     <string name="admin_reset_permissions">Zkontrolovat oprávnění</string>

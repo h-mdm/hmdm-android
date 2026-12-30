@@ -57,7 +57,9 @@ public class Initializer {
             }
 
             Utils.lockSafeBoot(context);
-            Utils.initPasswordReset(context);
+            if (!SettingsHelper.getInstance(context).getNoPasswordReset()) {
+                Utils.initPasswordReset(context);
+            }
 
             RemoteLogger.log(context, Const.LOG_INFO, "MDM Launcher " + BuildConfig.VERSION_NAME + "-" + Utils.getLauncherVariant() + " started");
 

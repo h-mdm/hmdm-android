@@ -1005,7 +1005,8 @@ public class ConfigUpdater {
         ServerConfig config = settingsHelper.getConfig();
         if (config != null) {
             Intent intent = new Intent(Const.ACTION_TOGGLE_PERMISSIVE);
-            intent.putExtra(Const.EXTRA_ENABLED, config.isPermissive() || config.isKioskMode());
+            // #30336: the permissive mode may be turned on at first start only
+            intent.putExtra(Const.EXTRA_ENABLED, settingsHelper.isPermissive() || config.isKioskMode());
             LocalBroadcastManager.getInstance(context).sendBroadcast(intent);
         }
         setActions();
@@ -1356,6 +1357,11 @@ public class ConfigUpdater {
                 .replace("CUSTOM2", config.getCustom2() != null ? config.getCustom2() : "")
                 .replace("CUSTOM3", config.getCustom3() != null ? config.getCustom3() : "");
         FileUtils.writeStringToFile(dstFile, content);
+    }
+
+    // #30336: apps still being installed in the background by the last update
+    public boolean hasPendingInstallations() {
+        return pendingInstallations.size() > 0;
     }
 
     public boolean isPendingAppInstall() {

@@ -82,6 +82,7 @@
     <string name="settings_allowed">Możesz modyfikować ustawienia przez 3 minuty.</string>
     <string name="admin_clear_restrictions">Wyłącz ograniczenia</string>
     <string name="permissive_mode_enabled">Możesz uruchamiać wszystkie aplikacje przez 3 minuty.</string>
+    <string name="first_start_app_not_found">Nie można uruchomić aplikacji %s: nie jest zainstalowana</string>
     <string name="admin_refresh">Aktualizuj konfigurację</string>
     <string name="admin_exit">Wyjdź do systemowego launchera</string>
     <string name="admin_reset_permissions">Sprawdź uprawnienia</string>

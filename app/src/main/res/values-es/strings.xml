@@ -82,6 +82,7 @@
     <string name="settings_allowed">Usted esta autorizado a cambiar la configuracion por 3 minutos.</string>
     <string name="admin_clear_restrictions">Eliminar restricciones</string>
     <string name="permissive_mode_enabled">Puede ejecutar todas las aplicaciones en 3 minutos.</string>
+    <string name="first_start_app_not_found">No se puede ejecutar la aplicación %s: no está instalada</string>
     <string name="admin_refresh">Actualizar configuracion</string>
     <string name="admin_exit">Salir al Inicio</string>
     <string name="admin_reset_permissions">Verificar permisos</string>

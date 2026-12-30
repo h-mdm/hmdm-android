@@ -171,6 +171,11 @@ public class AdminReceiver extends DeviceAdminReceiver {
                     PreferenceLogger.log(preferences, "CertUrls: " + certUrls);
                     settingsHelper.setCertUrls(certUrls);
                 }
+                if (bundle.containsKey(Const.QR_NO_PASSWORD_RESET_ATTR)) {
+                    boolean noPasswordReset = Utils.isQrFlagSet(bundle.get(Const.QR_NO_PASSWORD_RESET_ATTR));
+                    PreferenceLogger.log(preferences, "NoPasswordReset: " + noPasswordReset);
+                    settingsHelper.setNoPasswordReset(noPasswordReset);
+                }
                 if (createOptions.getCustomer() != null) {
                     PreferenceLogger.log(preferences, "Customer: " + createOptions.getCustomer());
                     settingsHelper.setEnrollOptionCustomer(createOptions.getCustomer());

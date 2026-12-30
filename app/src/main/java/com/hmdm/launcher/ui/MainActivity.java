@@ -576,6 +576,9 @@ public class MainActivity
         // Here we initialize all required fields to avoid crash at startup
         reinitApp();
 
+        // #30336: the user returned to the launcher, so first-start apps are not allowed to run anymore
+        settingsHelper.getFirstStartAllowedApps().clear();
+
         statusBarUpdater.startUpdating(this, binding.clock, binding.batteryState);
 
         startServicesWithRetry();
@@ -1221,7 +1224,8 @@ public class MainActivity
         }
         // Usage stats is only required to detect unwanted apps
         // when permissive mode is off and kiosk mode is also off
-        return !config.isPermissive() && !config.isKioskMode();
+        // (#30336: the permissive mode may be turned on at first start only)
+        return !SettingsHelper.getInstance(this).isPermissive() && !config.isKioskMode();
     }
 
     // Access to usage statistics is required in the Pro-version only
@@ -1266,7 +1270,8 @@ public class MainActivity
             // We need to draw the kiosk exit button
             return true;
         }
-        if (!config.isKioskMode() && !config.isPermissive()) {
+        // #30336: the permissive mode may be turned on at first start only
+        if (!config.isKioskMode() && !SettingsHelper.getInstance(this).isPermissive()) {
             // Overlay window is required to block unwanted apps
             return true;
         }
@@ -1843,6 +1848,11 @@ public class MainActivity
             hideLockScreen();
         }
 
+        // #30336: the initial setup is completed here; wait for background installs because first-start apps may be among them
+        if (configUpdater == null || !configUpdater.hasPendingInstallations()) {
+            launchFirstStartApps(config);
+        }
+
         // Run default launcher option
         if (config.getRunDefaultLauncher() != null && config.getRunDefaultLauncher() &&
             !getPackageName().equals(Utils.getDefaultLauncher(this)) && !Utils.isLauncherIntent(getIntent())) {
@@ -2016,6 +2026,37 @@ public class MainActivity
             // Delayed kiosk start
             handler.postDelayed(() -> ProUtils.startCosuKioskMode(kioskApp, MainActivity.this, false), kioskDelay);
             return true;
+        }
+    }
+
+    // #30336: ends the first-start phase and launches the first-start apps (the last one ends up on top)
+    private void launchFirstStartApps(ServerConfig config) {
+        if (settingsHelper.isFirstStartCompleted()) {
+            return;
+        }
+        // Persist first so the apps are launched only once
+        settingsHelper.setFirstStartCompleted(true);
+        if (Boolean.TRUE.equals(config.getPermissiveFirstStart())) {
+            // The first-start permissive mode is over: notify the monitoring threads
+            Intent intent = new Intent(Const.ACTION_TOGGLE_PERMISSIVE);
+            intent.putExtra(Const.EXTRA_ENABLED, settingsHelper.isPermissive() || config.isKioskMode());
+            LocalBroadcastManager.getInstance(this).sendBroadcast(intent);
+        }
+        if (config.getFirstStartApps() == null) {
+            return;
+        }
+        for (String pkg : config.getFirstStartApps()) {
+            Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launchIntent == null) {
+                // Not installed or not launchable: warn and continue with the rest
+                RemoteLogger.log(this, Const.LOG_WARN, "First start app not launched: " + pkg);
+                Toast.makeText(this, getString(R.string.first_start_app_not_found, pkg), Toast.LENGTH_LONG).show();
+                continue;
+            }
+            // Allowed to run even if not in the configuration, until the user returns to the launcher
+            settingsHelper.getFirstStartAllowedApps().add(pkg);
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(launchIntent);
         }
     }
 

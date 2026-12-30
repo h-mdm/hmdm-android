@@ -459,6 +459,15 @@ public class Utils {
         return token;
     }
 
+    // QR code flag may be delivered as 1, "1", true or "true"
+    public static boolean isQrFlagSet(Object value) {
+        if (value == null) {
+            return false;
+        }
+        String s = String.valueOf(value);
+        return s.equals("1") || s.equalsIgnoreCase("true");
+    }
+
     public static void initPasswordReset(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
